@@ -349,12 +349,26 @@ dialog#settings[open]{animation:sheet .6s cubic-bezier(.2,1.25,.35,1)}
   background:linear-gradient(120deg,#6f9dff,#b38aff 55%,#ff8fae)}
 @media (prefers-color-scheme: light){ .seg .goo{opacity:.42} }
 .seg input:checked+span{color:var(--text);font-weight:700;text-shadow:0 1px 6px rgba(143,107,255,.35)}
+/* bordi sfumati con i colori dell'anello */
+header .cap,.modeseg .seg,.bar,dialog#settings,.group{position:relative}
+header .cap::before,.modeseg .seg::before,.bar::before,dialog#settings::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;z-index:2;
+  background:linear-gradient(120deg,rgba(79,140,255,.9),rgba(166,108,255,.55) 35%,rgba(255,255,255,.15) 55%,rgba(255,111,145,.85));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.75}
+.modeseg .seg{box-shadow:inset 0 1px 0 var(--lg-edge),0 8px 30px rgba(143,107,255,.28),0 2px 8px rgba(0,0,0,.12)}
+.bar{box-shadow:inset 0 1px 0 var(--lg-edge),0 10px 34px rgba(255,111,145,.18),0 6px 24px rgba(79,140,255,.18)}
+.seg .goo{filter:url(#goo) drop-shadow(0 4px 10px rgba(143,107,255,.45))}/* ===== liquido vivo ===== */
+.seg .goo,.seg .thumb{display:none!important}
+.seg .liq{position:absolute;left:0;top:0;z-index:0;pointer-events:none;overflow:visible;opacity:.9;
+  filter:drop-shadow(0 5px 12px rgba(143,107,255,.45))}
+@media (prefers-color-scheme: light){ .seg .liq{opacity:.62} }
+.seg input:checked+span{color:#fff;text-shadow:0 1px 4px rgba(40,20,90,.45)}
+@media (prefers-color-scheme: light){ .seg input:checked+span{color:#1c1340;text-shadow:0 1px 6px rgba(255,255,255,.7)} }
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset=".5" stop-color="#a66cff"/><stop offset="1" stop-color="#ff6f91"/></linearGradient>
-<filter id="goo" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11" result="goo"/></filter></defs></svg>
+<filter id="goo" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11" result="goo"/></filter><filter id="liquid" x="-25%" y="-90%" width="150%" height="280%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="4.2" result="b"/><feColorMatrix in="b" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 30 -13" result="goo"/><feGaussianBlur in="goo" stdDeviation="2.2" result="soft"/><feSpecularLighting in="soft" surfaceScale="4" specularConstant="1.1" specularExponent="26" lighting-color="#ffffff" result="spec"><feDistantLight azimuth="235" elevation="52"/></feSpecularLighting><feComposite in="spec" in2="goo" operator="in" result="specin"/><feComponentTransfer in="specin" result="shine"><feFuncA type="linear" slope=".75"/></feComponentTransfer><feMerge><feMergeNode in="goo"/><feMergeNode in="shine"/></feMerge></filter></defs></svg>
 
 <header style="flex-wrap:wrap">
   <div class="cap"><button class="icon-btn" id="menu" title="Chat"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
@@ -1402,55 +1416,102 @@ document.addEventListener('pointerdown', wake);
 
 /* ---------- gocce: selettori che scorrono come una goccia d'acqua ---------- */
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- liquido: selettori come un fluido vivo (metaball + fisica) ---------- */
+let liqId = 0;
 function segInit(seg){
-  const goo = document.createElement('span'); goo.className = 'goo';
-  goo.innerHTML = '<i></i><i></i><i></i>'; seg.prepend(goo);
-  const blobs = [...goo.children];
-  let cur = null;
-  const pose = (cx, w, sx, sy, o) => ({ transform: 'translateX(' + (cx - w / 2) + 'px) scale(' + sx + ',' + sy + ')', width: w + 'px', offset: o });
-  const put = (x, w) => { for(const b of blobs){ b.getAnimations().forEach(a => a.cancel()); b.style.transform = 'translateX(' + x + 'px)'; b.style.width = w + 'px'; } };
+  const NS = 'http://www.w3.org/2000/svg', id = 'lq' + (liqId++);
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'liq'); svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = '<defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0">' +
+    '<stop offset="0" stop-color="#5f8fff"/><stop offset=".5" stop-color="#ad7dff"/><stop offset="1" stop-color="#ff7fa3"/></linearGradient></defs>' +
+    '<g filter="url(#liquid)" fill="url(#' + id + ')"></g>';
+  seg.prepend(svg);
+  const grad = svg.querySelector('linearGradient'), g = svg.querySelector('g');
+  const mk = tag => { const e = document.createElementNS(NS, tag); g.appendChild(e); return e; };
+  const core = mk('rect');
+  const POOL = 70, beads = [], sats = [];
+  for(let i = 0; i < POOL; i++) beads.push(mk('circle'));
+  for(let i = 0; i < 4; i++) sats.push({ el: mk('circle'), x: 0, y: 0, vx: 0, vy: 0, r: 0, ox: 0, oy: 0 });
+  const S = { x: 0, v: 0, w: 0, vw: 0, h: 0, vh: 0, tl: 0, tv: 0, tx: 0, tw: 0, x0: 0, dir: 1, t: 0, near: 0, sp: 0, ph: 0, run: false, init: false, W: 0, H: 0, h0: 20 };
+
+  const layout = () => {
+    S.W = seg.clientWidth; S.H = seg.clientHeight; S.h0 = Math.max(18, S.H - 6);
+    svg.setAttribute('width', S.W); svg.setAttribute('height', S.H); svg.setAttribute('viewBox', '0 0 ' + S.W + ' ' + S.H);
+    grad.setAttribute('x2', S.W);
+  };
+  const draw = () => {
+    const cy = S.H / 2, w = Math.max(1, S.w), h = Math.max(1, S.h), h0 = S.h0;
+    core.setAttribute('x', S.x - w / 2); core.setAttribute('y', cy - h / 2);
+    core.setAttribute('width', w); core.setAttribute('height', h); core.setAttribute('rx', Math.min(w, h) / 2);
+    // il corpo del tentacolo: perline fitte dalla coda alla testa, che si assottigliano e si contorcono
+    const dist = Math.abs(S.x - S.tl), M = dist < 3 ? 0 : Math.min(POOL, Math.ceil(dist / 3.2));
+    for(let j = 0; j < POOL; j++){
+      const b = beads[j];
+      if(j >= M){ b.setAttribute('r', 0); continue; }
+      const f = (j + 1) / M;                                  // 0 = testa, 1 = punta della coda
+      const px = S.x + (S.tl - S.x) * f;
+      const amp = h0 * .3 * S.sp * Math.sin(Math.PI * Math.min(1, f * 1.15));
+      const py = cy + Math.sin(S.t * 21 - f * 7.5 + S.ph) * amp;
+      const r = h0 / 2 * (.72 - .5 * f) * (.5 + .5 * (1 - S.sp)) * Math.min(1, dist / 18);
+      b.setAttribute('cx', px.toFixed(1)); b.setAttribute('cy', py.toFixed(1)); b.setAttribute('r', Math.max(0, r).toFixed(2));
+    }
+    for(const q of sats){ q.el.setAttribute('cx', q.x.toFixed(1)); q.el.setAttribute('cy', q.y.toFixed(1)); q.el.setAttribute('r', Math.max(0, q.r).toFixed(2)); }
+  };
+  const rest = () => { for(const q of sats) q.r = 0; S.v = S.vw = S.vh = S.tv = 0; S.x = S.tl = S.tx; S.w = S.tw; S.h = S.h0; S.sp = 0; draw(); };
+
+  const step = dt => {
+    S.t += dt;
+    const h0 = S.h0, cy = S.H / 2;
+    // testa: un attimo di raccolta all'indietro, poi lo scatto verso la meta
+    const target = S.t < .09 ? S.x0 - S.dir * 6 : S.tx;
+    S.v += (210 * (target - S.x) - 19 * S.v) * dt; S.x += S.v * dt;
+    const speed = Math.abs(S.v); S.sp = Math.min(1, speed / 800);
+    const arrived = Math.abs(S.tx - S.x) < 7 && speed < 140 && S.t > .12;
+    S.near = arrived ? S.near + dt : 0;
+    // coda: insegue la testa con una molla più lenta, così il liquido si allunga e poi rientra
+    S.tv += (95 * (S.x - S.tl) - 15 * S.tv) * dt; S.tl += S.tv * dt;
+    // larghezza: in corsa diventa una goccia, all'arrivo si riallarga con rimbalzi elastici
+    const wT = arrived ? S.tw : h0 * (1.05 + .5 * (1 - S.sp));
+    const kW = arrived ? 230 : 520, cW = arrived ? 7.5 : 36;
+    S.vw += (kW * (wT - S.w) - cW * S.vw) * dt; S.w += S.vw * dt;
+    // altezza: più veloce = più sottile; conserva il volume (si schiaccia quando si allarga)
+    const vol = Math.min(1.16, Math.max(.66, Math.sqrt(S.tw / Math.max(S.w, 1)) * (arrived ? 1 : .8)));
+    S.vh += (340 * (h0 * (1 - .5 * S.sp) * vol - S.h) - 13 * S.vh) * dt; S.h += S.vh * dt;
+    // tentacoli laterali: piccole gocce che sporgono e vengono richiamate
+    sats.forEach((q, i) => {
+      const ax = S.x - S.dir * q.ox, ay = cy + q.oy * (arrived ? .2 : 1);
+      q.vx += (120 * (ax - q.x) - 10 * q.vx) * dt; q.vy += (120 * (ay - q.y) - 10 * q.vy) * dt;
+      q.x += q.vx * dt; q.y += q.vy * dt;
+      q.r = (2.4 + 1.2 * (i % 2)) * Math.max(0, 1 - Math.max(0, S.t - .7) * 1.8);
+    });
+    return !(arrived && S.near > .9 && Math.abs(S.vw) < 3 && Math.abs(S.w - S.tw) < .6 && Math.abs(S.vh) < 3 && Math.abs(S.x - S.tl) < 1);
+  };
+
+  const loop = () => {
+    let last = performance.now();
+    const fr = now => {
+      const dt = Math.min(1 / 30, (now - last) / 1000); last = now;
+      let go = true; for(let i = 0; i < 3 && go; i++) go = step(dt / 3);   // sotto-passi: fisica stabile anche a 120 Hz
+      draw();
+      if(go && S.t < 3) requestAnimationFrame(fr); else { S.run = false; rest(); }
+    };
+    requestAnimationFrame(fr);
+  };
+
   seg._place = animate => {
     const inp = seg.querySelector('input:checked'), lab = inp && inp.closest('label');
-    if(!lab || !lab.offsetWidth){ goo.style.opacity = 0; return; }
-    goo.style.opacity = '';
-    const x = lab.offsetLeft, w = lab.offsetWidth, h = Math.max(20, seg.clientHeight - 6);
-    if(!animate || !cur || reduceMotion){ put(x, w); cur = { x, w }; return; }
-    const cx0 = cur.x + cur.w / 2, cx = x + w / 2, d = cx - cx0, s = Math.sign(d) || 1, w0 = cur.w;
-    cur = { x, w };
-    const drop = h * 1.35, gap = drop * .55;     // distanza fissa tra testa, corpo e coda: restano attaccati
-    // posizione della testa nei vari momenti: si raccoglie, scatta, arriva un filo oltre, rientra
-    const P = [cx0, cx0 - d * .04, cx0 + d * .55, cx + s * 7, cx - s * 3, cx + s * 2, cx - s, cx, cx, cx, cx];
-    const O = [0, .11, .28, .4, .5, .6, .69, .77, .85, .93, 1];
-    const anim = { duration: 1450, easing: 'cubic-bezier(.45,.05,.25,1)' };
-    // testa: diventa goccia, si allunga in corsa, si spiaccica all'arrivo e oscilla finché torna tonda
-    blobs[0].animate([
-      pose(P[0], w0, 1, 1, O[0]),
-      pose(P[1], drop * 1.1, 1, .95, O[1]),
-      pose(P[2], drop * 1.15, 1, .86, O[2]),
-      pose(P[3], drop * .95, 1, 1.02, O[3]),
-      pose(P[4], w * .9, 1.24, .7, O[4]),
-      pose(P[5], w, .84, 1.24, O[5]),
-      pose(P[6], w, 1.14, .86, O[6]),
-      pose(P[7], w, .92, 1.1, O[7]),
-      pose(P[8], w, 1.05, .95, O[8]),
-      pose(P[9], w, .98, 1.02, O[9]),
-      pose(P[10], w, 1, 1, O[10])
-    ], anim);
-    // corpo e coda: inseguono la testa a distanza fissa e si riassorbono all'arrivo
-    [[1, .85, 1], [2, .68, 2]].forEach(([i, k, n]) => {
-      const lag = [0, gap * .3 * n, gap * n, gap * .5 * n, 0, 0, 0, 0, 0];
-      blobs[i].animate([
-        pose(P[0], w0, 1, 1, O[0]),
-        pose(P[1] - s * lag[1], drop * 1.05 * k, 1, .92, O[1]),
-        pose(P[2] - s * lag[2], drop * 1.1 * k, 1, .8 + .05 * (2 - n), O[2]),
-        pose(P[3] - s * lag[3], drop * k, 1, .9, O[3]),
-        pose(P[4], w * .8, 1.1, .78, O[4]),
-        pose(P[5], w * .9, .9, 1.1, O[5]),
-        pose(P[7], w, 1, 1, O[7]),
-        pose(P[10], w, 1, 1, O[10])
-      ], anim);
+    layout();
+    if(!lab || !lab.offsetWidth){ svg.style.opacity = 0; return; }
+    svg.style.opacity = '';
+    S.tx = lab.offsetLeft + lab.offsetWidth / 2; S.tw = lab.offsetWidth;
+    if(!animate || !S.init || reduceMotion){ S.init = true; if(!S.run) rest(); return; }
+    const cy = S.H / 2;
+    S.x0 = S.x; S.dir = Math.sign(S.tx - S.x) || 1; S.t = 0; S.near = 0; S.ph = Math.random() * 6.28;
+    S.tl = S.x - S.dir * S.w * .35; S.tv = 0;                 // la coda parte dal fondo della vecchia pillola
+    sats.forEach((q, i) => {
+      q.x = S.x; q.y = cy; q.ox = 6 + i * 6; q.oy = (i % 2 ? 1 : -1) * S.h0 * (.38 + .06 * i);
+      q.vx = S.dir * (50 + 40 * Math.random()); q.vy = (i % 2 ? 1 : -1) * (90 + 60 * Math.random());
     });
-    for(const b of blobs){ b.style.transform = 'translateX(' + x + 'px)'; b.style.width = w + 'px'; }
+    if(!S.run){ S.run = true; loop(); }
   };
   seg.addEventListener('change', () => seg._place(true));
   requestAnimationFrame(() => seg._place(false));
