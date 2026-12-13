@@ -1,7 +1,6 @@
 <!doctype html>
 <html lang="it">
 <head>
-<link rel="apple-touch-icon" sizes="180x180" href="/logo.png?v=3">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -151,18 +150,224 @@ dialog::backdrop{background:#000a}
 
 #toast{position:fixed;left:50%;bottom:calc(var(--sab) + 96px);transform:translate(-50%,20px);background:var(--text);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+#ringbtn.on .i{stroke:url(#rg)}
+#ringbtn.on{position:relative}
+#ringbtn.on::after{content:'';position:absolute;right:6px;top:6px;width:7px;height:7px;border-radius:50%;background:#2ecc71}
+/* ---- stile Apple: vetro, gruppi, interruttori ---- */
+:root{ --glass:rgba(28,28,30,.72); --glass2:rgba(44,44,46,.62); --sep:rgba(84,84,88,.55); --sysblue:#0a84ff; --sysred:#ff453a; --sysgreen:#30d158;
+  --g-head:rgba(235,235,245,.6); --blur:saturate(180%) blur(28px); }
+@media (prefers-color-scheme: light){
+  :root{ --glass:rgba(242,242,247,.78); --glass2:rgba(255,255,255,.82); --sep:rgba(60,60,67,.22); --sysblue:#007aff; --sysred:#ff3b30; --sysgreen:#34c759; --g-head:rgba(60,60,67,.6); }
+}
+header{position:relative;z-index:5;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-bottom:.5px solid var(--sep)}
+.modeseg{display:flex;justify-content:center;padding:2px 0 8px;flex-basis:100%}
+.modeseg .seg{width:min(330px,92vw)}
+.bar{background:var(--glass2);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:.5px solid var(--sep)}
+
+#drawer{background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-right:.5px solid var(--sep);border-radius:0 22px 22px 0}
+#scrim{background:rgba(0,0,0,.35)}
+.newbtn{background:var(--glass2);border:.5px solid var(--sep)}
+.dtitle{font-size:13px;font-weight:600;color:var(--g-head);text-transform:none;padding:14px 14px 6px}
+#notelist{max-height:34vh;overflow-y:auto}
+.note-item{padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.4}
+.note-item small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.note-item:active{background:var(--surface2)}
+
+dialog#settings{position:fixed;inset:auto 0 0 0;margin:0 auto;width:min(640px,100vw);max-width:100vw;max-height:92dvh;height:92dvh;border-radius:14px 14px 0 0;
+  background:var(--glass);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);color:var(--text);border:0;padding:0;
+  box-shadow:0 -10px 40px rgba(0,0,0,.35);overflow:hidden}
+dialog#settings[open]{animation:sheet .34s cubic-bezier(.2,.9,.25,1)}
+@keyframes sheet{from{transform:translateY(100%)}to{transform:none}}
+dialog#settings::backdrop{background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+#sform{display:flex;flex-direction:column;height:100%}
+.snav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 16px 10px;border-bottom:.5px solid var(--sep);flex:none}
+.snav::before{content:"";position:absolute;left:50%;top:6px;width:36px;height:5px;border-radius:3px;background:var(--sep);transform:translateX(-50%)}
+.snav h2{margin:0;font-size:17px;font-weight:600;text-align:center}
+.nav-l,.nav-r{font-size:17px;color:var(--sysblue);padding:6px 4px}
+.nav-l{justify-self:start}.nav-r{justify-self:end;font-weight:600}
+.sbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 16px calc(var(--sab) + 28px);display:block;max-height:none}
+.ghead{font-size:13px;color:var(--g-head);padding:22px 16px 7px;letter-spacing:-.08px}
+.gfoot{font-size:13px;color:var(--g-head);padding:7px 16px 0;line-height:1.4}
+.gfoot a{color:var(--sysblue)}
+.group{background:var(--glass2);border-radius:12px;overflow:hidden;border:.5px solid var(--sep)}
+.cell{display:flex;align-items:center;gap:12px;min-height:46px;padding:9px 16px;width:100%;text-align:left;font-size:17px;position:relative;background:none}
+.cell+.cell,.only-claude .cell,.group>.only-claude:not(:first-child)>.cell:first-child{box-shadow:inset 0 .5px 0 var(--sep)}
+.cell.col{flex-direction:column;align-items:stretch;gap:10px;padding:12px 16px}
+.cell.act:active{background:var(--sep)}
+.crow{display:flex;justify-content:space-between;align-items:center}
+.lbl{flex:1;min-width:0}
+.lbl.blue{color:var(--sysblue)}.lbl.red{color:var(--sysred);text-align:center}
+.val{color:var(--muted);font-size:17px;text-align:right}
+.ico{width:29px;height:29px;border-radius:7px;display:grid;place-items:center;flex:none}
+.ico svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.inp{flex:1;min-width:0;max-width:62%;text-align:right;background:none;border:0;outline:0;color:var(--muted);font:inherit;font-size:17px}
+.inp:focus{color:var(--text)}
+.pick{appearance:none;-webkit-appearance:none;background:none;border:0;outline:0;color:var(--muted);font:inherit;font-size:17px;text-align:right;max-width:62%;
+  padding-right:18px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5 6 1.5l3 3M3 7.5l3 3 3-3' fill='none' stroke='%238e8e93' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right center;background-size:12px}
+.ta{width:100%;background:none;border:0;outline:0;resize:vertical;color:var(--text);font:inherit;font-size:16px;line-height:1.45}
+.sw{appearance:none;-webkit-appearance:none;width:51px;height:31px;border-radius:16px;background:rgba(120,120,128,.32);position:relative;flex:none;cursor:pointer;transition:background .25s;margin:0}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .25s cubic-bezier(.3,.7,.4,1)}
+.sw:checked{background:var(--sysgreen)}.sw:checked::after{transform:translateX(20px)}
+.cell input[type=range]{width:100%;accent-color:var(--sysblue);margin:0}
+.seg{display:flex;background:rgba(118,118,128,.24);border-radius:9px;padding:2px;gap:2px}
+.seg label{flex:1;position:relative}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:block;text-align:center;font-size:13px;font-weight:500;padding:6px 4px;border-radius:7px;transition:background .2s,box-shadow .2s;cursor:pointer;white-space:nowrap}
+.seg input:checked+span{background:var(--glass2);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);background:color-mix(in srgb,var(--text) 14%,transparent)}
+@media (prefers-color-scheme: light){ .seg input:checked+span{background:#fff} }
+.only-claude{display:none}.prov-claude .only-claude{display:block}
+#s-msg:empty{display:none}
+#s-msg{color:var(--sysblue);font-size:14px;padding:10px 16px 0;margin:0}
+kbd{font-size:.8em}
+/* ===== iOS 26 · Liquid Glass ===== */
+:root{
+  --lg-fill:rgba(255,255,255,.07); --lg-fill2:rgba(255,255,255,.11); --lg-edge:rgba(255,255,255,.22); --lg-edge2:rgba(255,255,255,.05);
+  --lg-shadow:0 10px 40px rgba(0,0,0,.35),0 2px 8px rgba(0,0,0,.2); --lg-blur:blur(26px) saturate(200%) brightness(1.05);
+  --tint:#0a84ff; --sep:rgba(255,255,255,.09);
+}
+@media (prefers-color-scheme: light){
+  :root{ --lg-fill:rgba(255,255,255,.52); --lg-fill2:rgba(255,255,255,.7); --lg-edge:rgba(255,255,255,.95); --lg-edge2:rgba(255,255,255,.35);
+    --lg-shadow:0 10px 36px rgba(31,38,80,.14),0 2px 6px rgba(31,38,80,.08); --tint:#007aff; --sep:rgba(60,60,67,.12); }
+}
+html{background:var(--bg)}
+body{background:transparent}
+.hint{background:var(--lg-fill);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);border:.5px solid var(--lg-edge2);box-shadow:inset 0 1px 0 var(--lg-edge);border-radius:22px}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;filter:blur(60px);opacity:.55;
+  background:radial-gradient(40% 30% at 15% 10%,#4f8cff 0,transparent 70%),radial-gradient(35% 30% at 90% 25%,#a66cff 0,transparent 70%),radial-gradient(45% 35% at 60% 100%,#ff6f91 0,transparent 70%)}
+@media (prefers-color-scheme: light){ body::before{opacity:.32} }
+.lg,header .cap,.bar,.modeseg .seg,.group,dialog#settings,#drawer,.snav .circ,#toast{
+  background:var(--lg-fill);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);
+  border:.5px solid var(--lg-edge2);box-shadow:inset 0 1px 0 var(--lg-edge),inset 0 -1px 1px var(--lg-edge2),var(--lg-shadow)}
+
+header{background:none;border:0;-webkit-backdrop-filter:none;backdrop-filter:none;padding:calc(var(--sat) + 8px) 12px 2px;gap:8px}
+header .cap{display:flex;align-items:center;border-radius:999px;padding:2px}
+header .cap .icon-btn{width:42px;height:42px}
+header .cap .icon-btn:hover{background:var(--lg-fill2)}
+.brand b{font-size:22px;font-weight:700;letter-spacing:-.4px}
+.modeseg{padding:8px 0 6px}
+
+.seg{border-radius:999px;padding:3px;background:rgba(120,120,128,.18)}
+.modeseg .seg{width:min(340px,92vw)}
+.seg span{border-radius:999px;padding:8px 6px;font-size:13px;font-weight:600;color:var(--muted);transition:color .25s,background .25s,box-shadow .25s,transform .2s}
+.seg input:checked+span,.seg input:checked+span{color:var(--text);background:var(--lg-fill2);
+  box-shadow:inset 0 1px 0 var(--lg-edge),0 4px 14px rgba(0,0,0,.18)}
+@media (prefers-color-scheme: light){ .seg input:checked+span{background:#fff} }
+.seg label{-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}.seg span{outline:none}.seg input:focus+span,.seg input:focus-visible+span{outline:none;box-shadow:none}
+
+footer{padding:6px 14px calc(var(--sab) + 12px)}
+.bar{border-radius:999px;padding:5px 5px 5px 20px}
+#mic,#send,#stop{background:var(--lg-fill2);box-shadow:inset 0 1px 0 var(--lg-edge)}
+#send{background:var(--tint);color:#fff}
+body.rec #mic{background:var(--grad)}
+.foot-hint{opacity:.7}
+
+#drawer{top:calc(var(--sat) + 8px);bottom:calc(var(--sab) + 8px);left:8px;border-radius:30px;width:min(320px,84vw);transform:translateX(-110%)}
+#drawer.open{transform:none}
+.chat-item{border-radius:14px}.chat-item.active{background:var(--lg-fill2)}
+.newbtn{background:var(--lg-fill2);border:.5px solid var(--lg-edge2);box-shadow:inset 0 1px 0 var(--lg-edge)}
+
+dialog#settings{inset:auto 8px calc(var(--sab) + 8px) 8px;width:calc(100vw - 16px);max-width:640px;height:calc(92dvh - var(--sab));border-radius:34px;
+  background:var(--lg-fill);margin:0 auto}
+@media (prefers-color-scheme: dark){ dialog#settings{background:rgba(30,30,34,.55)} }
+dialog#settings[open]{animation:sheet .45s cubic-bezier(.2,1.1,.3,1)}
+@keyframes sheet{from{transform:translateY(105%) scale(.96)}to{transform:none}}
+.snav{border:0;padding:16px 14px 8px;position:relative}
+.snav::before{top:7px}
+.snav h2{font-size:17px;font-weight:700}
+.snav .circ{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;padding:0;color:var(--text)}
+.snav .circ svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.snav .circ.ok{background:var(--tint);color:#fff;border-color:transparent}
+.snav .circ:active{transform:scale(.92)}
+.sbody{padding:4px 14px calc(var(--sab) + 28px)}
+.ghead{font-size:15px;font-weight:700;color:var(--text);padding:22px 10px 8px;letter-spacing:-.2px}
+.gfoot{padding:8px 12px 0}
+.group{border-radius:26px;background:var(--lg-fill2)}
+@media (prefers-color-scheme: dark){ .group{background:rgba(255,255,255,.06)} }
+.cell{padding:11px 18px;min-height:52px}
+.cell+.cell,.only-claude .cell{box-shadow:inset 18px .5px 0 -18px var(--sep),inset 0 .5px 0 var(--sep)}
+.ico{width:32px;height:32px;border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.lbl.blue{color:var(--tint)}
+.sw{width:63px;height:28px;border-radius:999px;background:rgba(120,120,128,.28)}
+.sw::after{top:2px;left:2px;width:37px;height:24px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.2),inset 0 1px 0 #fff}
+.sw:checked::after{transform:translateX(22px)}
+.sw:active::after{width:42px}
+.sw:checked:active::after{transform:translateX(17px)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:28px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(var(--tint),var(--tint)) 0/var(--p,50%) 100% no-repeat,rgba(120,120,128,.28)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:24px;margin-top:-9px;border-radius:999px;background:#fff;
+  box-shadow:0 2px 8px rgba(0,0,0,.22),inset 0 1px 0 #fff;transition:transform .15s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:rgba(120,120,128,.28)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--tint)}
+input[type=range]::-moz-range-thumb{width:38px;height:24px;border:0;border-radius:999px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.22)}
+#toast{background:var(--lg-fill2);color:var(--text);font-weight:500;padding:12px 20px}
+/* ===== identità Anello: vetro + gradiente dell'anello + gocce ===== */
+:root{ --g1:#4f8cff; --g2:#a66cff; --g3:#ff6f91; --tint:#8f6bff; --gradA:linear-gradient(120deg,var(--g1),var(--g2) 55%,var(--g3)); }
+@media (prefers-color-scheme: light){ :root{ --tint:#7a4dff; } }
+.logo{width:30px;height:30px;flex:none;margin-right:8px;filter:drop-shadow(0 4px 10px rgba(143,107,255,.45))}
+.brand{flex-direction:row;align-items:center}
+.brand .bt{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+.brand b{background:var(--gradA);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+.seg{position:relative;isolation:isolate}
+.seg label{z-index:1}
+.seg input:checked+span{background:none!important;box-shadow:none!important;color:var(--text)}
+.seg .thumb{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:999px;z-index:0;pointer-events:none;
+  background:linear-gradient(120deg,rgba(79,140,255,.28),rgba(166,108,255,.3) 55%,rgba(255,111,145,.26));
+  -webkit-backdrop-filter:blur(10px) saturate(180%);backdrop-filter:blur(10px) saturate(180%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 1px rgba(255,255,255,.12),0 6px 18px rgba(143,107,255,.35);transform-origin:center}
+@media (prefers-color-scheme: light){ .seg .thumb{background:linear-gradient(120deg,rgba(79,140,255,.2),rgba(166,108,255,.22) 55%,rgba(255,111,145,.18)),#fff} }
+.seg .thumb::after{content:"";position:absolute;left:18%;right:18%;top:2px;height:38%;border-radius:999px;background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,0))}
+
+.snav .circ.ok{background:var(--gradA);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 8px 22px rgba(143,107,255,.5)}
+.sw:checked{background:var(--gradA)}
+input[type=range]::-webkit-slider-runnable-track{background:var(--gradA) 0/var(--p,50%) 100% no-repeat,rgba(120,120,128,.28)}
+input[type=range]::-moz-range-progress{background:var(--gradA)}
+#send{background:var(--gradA)}
+.btn.primary{background:var(--gradA);color:#fff;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 22px rgba(143,107,255,.4)}
+.lbl.blue{color:var(--tint)}
+.ghead::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gradA);margin-right:8px;vertical-align:2px}
+.ico{background-image:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,0))}
+
+/* gocce al tocco */
+.cell.act,.snav .circ,.icon-btn,.newbtn,#mic,#send,.chat-item,.note-item{position:relative;overflow:hidden}
+.drop{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(0);
+  background:radial-gradient(circle,rgba(255,255,255,.55) 0,rgba(166,108,255,.28) 45%,rgba(166,108,255,0) 70%);animation:drop .6s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes drop{60%{opacity:.9}to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+@media (prefers-reduced-motion: reduce){ .drop{display:none} }
+/* l'interruttore si allunga come una goccia */
+.sw::after{transition:transform .45s cubic-bezier(.3,1.5,.4,1),width .25s ease}
+.snav .circ{transition:transform .35s cubic-bezier(.3,1.6,.4,1)}
+.snav .circ:active{transform:scale(.86)}
+dialog#settings[open]{animation:sheet .6s cubic-bezier(.2,1.25,.35,1)}
+@keyframes sheet{from{transform:translateY(105%) scaleX(.9) scaleY(1.04);border-radius:60px}60%{border-radius:30px}to{transform:none}}
+/* ===== goccia d'acqua liquida ===== */
+.seg .thumb{display:none}
+.seg .goo{position:absolute;inset:0;z-index:0;pointer-events:none;filter:url(#goo);opacity:.62}
+.seg .goo i{position:absolute;left:0;top:3px;bottom:3px;width:0;border-radius:999px;transform-origin:center;
+  background:linear-gradient(120deg,#6f9dff,#b38aff 55%,#ff8fae)}
+@media (prefers-color-scheme: light){ .seg .goo{opacity:.42} }
+.seg input:checked+span{color:var(--text);font-weight:700;text-shadow:0 1px 6px rgba(143,107,255,.35)}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset=".5" stop-color="#a66cff"/><stop offset="1" stop-color="#ff6f91"/></linearGradient>
-</defs></svg>
+<filter id="goo" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur in="SourceGraphic" stdDeviation="6" result="b"/><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11" result="goo"/></filter></defs></svg>
 
-<header>
-  <button class="icon-btn" id="menu" title="Chat"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <div class="brand"><b>Anello</b><small id="sub"></small></div>
+<header style="flex-wrap:wrap">
+  <div class="cap"><button class="icon-btn" id="menu" title="Chat"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>
+  <div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lgo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f8cff"/><stop offset=".55" stop-color="#a66cff"/><stop offset="1" stop-color="#ff6f91"/></linearGradient></defs><circle cx="16" cy="17.5" r="10" fill="none" stroke="url(#lgo)" stroke-width="4"/><circle cx="16" cy="6.5" r="3.6" fill="#fff" stroke="url(#lgo)" stroke-width="2"/></svg><div class="bt"><b>Anello</b><small id="sub"></small></div></div>
+  <div class="cap"><button class="icon-btn" id="ringbtn" title="Collega l'anello (Bluetooth)"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M9 5.5 10.5 3h3L15 5.5"/></svg></button>
   <button class="icon-btn" id="newchat" title="Nuova chat"><svg class="i" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
   <button class="icon-btn" id="opensettings" title="Impostazioni"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg></button>
+  </div>
+  <div class="modeseg"><div class="seg" id="seg-mode">
+    <label><input type="radio" name="mode" value="ai"><span>Chiedi all'AI</span></label>
+    <label><input type="radio" name="mode" value="detta"><span>Dettatura</span></label>
+    <label><input type="radio" name="mode" value="nota"><span>Nota vocale</span></label>
+  </div></div>
 </header>
 
 <main id="chat"></main>
@@ -183,41 +388,107 @@ dialog::backdrop{background:#000a}
   <button class="newbtn" id="newchat2"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nuova chat</button>
   <div class="dtitle">Recenti</div>
   <div id="chatlist"></div>
+  <div class="dtitle">Note vocali</div>
+  <div id="notelist"></div>
 </aside>
 
 <dialog id="settings">
   <form method="dialog" id="sform">
-    <div class="sbody">
+    <div class="snav">
+      <button type="button" class="nav-l circ" id="s-cancel" aria-label="Annulla"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       <h2>Impostazioni</h2>
-      <p id="s-msg"></p>
-      <label class="field">API key di Gemini
-        <input id="s-key" type="password" autocomplete="off" spellcheck="false" placeholder="Incolla qui la tua chiave">
-      </label>
-      <p class="note">La crei gratis su <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Resta salvata solo su questo dispositivo.</p>
-      <div class="field">Modello
-        <div class="row"><select id="s-model" style="flex:1;min-width:0"></select><button type="button" class="btn" id="s-load">Aggiorna elenco</button></div>
-        <span class="note" id="s-modelnote"></span>
-      </div>
-      <label class="field">Dimensione testo: <span id="s-fs-v"></span>
-        <input id="s-fs" type="range" min="14" max="28" step="1">
-      </label>
-      <label class="field">Quanto scorre ogni gesto: <span id="s-step-v"></span>
-        <input id="s-step" type="range" min="0.15" max="0.9" step="0.05">
-      </label>
-      <label class="check"><input type="checkbox" id="s-search"> Usa la Ricerca Google (risposte aggiornate)</label>
-      <label class="check"><input type="checkbox" id="s-wake"> Tieni lo schermo acceso</label>
-      <label class="field">Istruzioni per l'assistente
-        <textarea id="s-sys" rows="4"></textarea>
-      </label>
-      <div class="row">
-        <button type="button" class="btn" id="s-sysreset">Istruzioni predefinite</button>
-        <button type="button" class="btn" id="s-clear">Cancella tutte le chat</button>
-      </div>
-      <p class="note"><b>Comandi</b> (tastiera o anello): tieni premuto <kbd>Spazio</kbd> per parlare, <kbd>↑</kbd> <kbd>↓</kbd> per scorrere, <kbd>Pag↑</kbd> <kbd>Pag↓</kbd> per una pagina intera, <kbd>Esc</kbd> per interrompere.</p>
+      <button type="submit" value="save" class="nav-r circ ok" aria-label="Fine"><svg viewBox="0 0 24 24"><path d="M5 12.5 10 17.5 19 7"/></svg></button>
     </div>
-    <div class="sfoot">
-      <button type="button" class="btn" id="s-cancel">Annulla</button>
-      <button type="submit" value="save" class="btn primary">Salva</button>
+    <div class="sbody">
+      <p id="s-msg"></p>
+
+      <div class="ghead">Anello</div>
+      <div class="group">
+        <div class="cell">
+          <span class="ico" style="background:#5e5ce6"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="6"/><path d="M9.5 6.5 10.8 4h2.4l1.3 2.5"/></svg></span>
+          <span class="lbl">Stato</span><span class="val" id="s-ring">Non collegato</span>
+        </div>
+        <button type="button" class="cell act" id="s-ringbtn"><span class="ico" style="background:#0a84ff"><svg viewBox="0 0 24 24"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></span><span class="lbl blue" id="s-ringbtn-t">Collega anello</span></button>
+        <button type="button" class="cell act" id="s-test"><span class="ico" style="background:#ff9f0a"><svg viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="lbl blue">Prova suono</span></button>
+        <div class="cell col">
+          <div class="crow"><span class="lbl">Volume</span><span class="val" id="s-vol-v"></span></div>
+          <input id="s-vol" type="range" min="10" max="100" step="5">
+        </div>
+      </div>
+
+      <div class="ghead">Risposte</div>
+      <div class="group">
+        <div class="cell col">
+          <span class="lbl">Ascolta su</span>
+          <div class="seg" id="seg-out">
+            <label><input type="radio" name="out" value="auto"><span>Auto</span></label>
+            <label><input type="radio" name="out" value="anello"><span>Anello</span></label>
+            <label><input type="radio" name="out" value="telefono"><span>Telefono</span></label>
+            <label><input type="radio" name="out" value="off"><span>Solo testo</span></label>
+          </div>
+        </div>
+        <div class="cell col">
+          <div class="crow"><span class="lbl">Quanto leggere</span><span class="val" id="s-smax-v"></span></div>
+          <input id="s-smax" type="range" min="200" max="2000" step="100">
+        </div>
+        <label class="cell"><span class="lbl">Voce</span><input class="inp" id="s-voice" type="text" spellcheck="false" autocapitalize="off"></label>
+        <label class="cell"><span class="lbl">Modello voce</span><input class="inp" id="s-tts" type="text" spellcheck="false" autocapitalize="off"></label>
+      </div>
+      <div class="gfoot">"Auto" usa l'anello quando è collegato, altrimenti il telefono o gli auricolari.</div>
+
+      <div class="ghead">Intelligenza artificiale</div>
+      <div class="group">
+        <div class="cell col">
+          <span class="lbl">Chi risponde</span>
+          <div class="seg" id="seg-prov">
+            <label><input type="radio" name="prov" value="gemini"><span>Gemini</span></label>
+            <label><input type="radio" name="prov" value="claude"><span>Claude</span></label>
+          </div>
+        </div>
+        <label class="cell"><span class="lbl">Chiave Gemini</span><input class="inp" id="s-key" type="password" autocomplete="off" spellcheck="false" placeholder="Obbligatoria"></label>
+        <div class="cell">
+          <span class="lbl">Modello Gemini</span>
+          <select class="pick" id="s-model"></select>
+        </div>
+        <button type="button" class="cell act" id="s-load"><span class="lbl blue">Aggiorna elenco modelli</span></button>
+        <div class="only-claude">
+          <label class="cell"><span class="lbl">Chiave Claude</span><input class="inp" id="s-ckey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"></label>
+          <div class="cell">
+            <span class="lbl">Modello Claude</span>
+            <select class="pick" id="s-cmodel">
+              <option value="claude-opus-5-5">Opus 5.5</option>
+              <option value="claude-sonnet-5-5">Sonnet 5.5</option>
+              <option value="claude-haiku-5-5">Haiku 5.5 (veloce)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="gfoot"><span id="s-modelnote"></span> La chiave Gemini serve sempre: trascrive la voce e la legge. Quella Claude si crea su <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> e si paga a consumo: l'abbonamento Claude Pro non si può usare nelle app. Le chiavi restano solo su questo dispositivo.</div>
+
+      <div class="ghead">Schermo</div>
+      <div class="group">
+        <div class="cell col">
+          <div class="crow"><span class="lbl">Dimensione testo</span><span class="val" id="s-fs-v"></span></div>
+          <input id="s-fs" type="range" min="14" max="28" step="1">
+        </div>
+        <div class="cell col">
+          <div class="crow"><span class="lbl">Scorrimento per gesto</span><span class="val" id="s-step-v"></span></div>
+          <input id="s-step" type="range" min="0.15" max="0.9" step="0.05">
+        </div>
+        <label class="cell"><span class="lbl">Ricerca Google</span><input class="sw" type="checkbox" id="s-search"></label>
+        <label class="cell"><span class="lbl">Schermo sempre acceso</span><input class="sw" type="checkbox" id="s-wake"></label>
+      </div>
+
+      <div class="ghead">Istruzioni per l'assistente</div>
+      <div class="group">
+        <div class="cell col"><textarea class="ta" id="s-sys" rows="5"></textarea></div>
+        <button type="button" class="cell act" id="s-sysreset"><span class="lbl blue">Ripristina istruzioni predefinite</span></button>
+      </div>
+
+      <div class="group" style="margin-top:28px">
+        <button type="button" class="cell act" id="s-clear"><span class="lbl red">Cancella tutte le chat e le note</span></button>
+      </div>
+      <div class="gfoot">Comandi: tieni premuto <kbd>Spazio</kbd> o il tasto dell'anello per parlare, <kbd>↑</kbd> <kbd>↓</kbd> o scorri sull'anello per leggere, <kbd>Esc</kbd> per interrompere.</div>
     </div>
   </form>
 </dialog>
@@ -238,7 +509,11 @@ const DEMO = new URLSearchParams(location.search).has('demo');
 const API = 'https://generativelanguage.googleapis.com/v1beta';
 const DEFAULT_SYS = "Sei un assistente utile. Rispondi in italiano, in modo chiaro e ben strutturato (usa titoli, elenchi e tabelle in Markdown quando aiutano). L'utente legge le risposte su un telefono appoggiato al monitor e le scorre con un anello: vai dritto al punto.";
 
-let cfg = Object.assign({ key:'', model:'', models:[], fs:18, step:0.45, sys:DEFAULT_SYS, search:false, wake:true }, LS.get('cfg', {}));
+let cfg = Object.assign({ key:'', model:'', models:[], fs:18, step:0.45, sys:DEFAULT_SYS, search:false, wake:true,
+  speak:true, out:'auto', mode:'ai', provider:'gemini', claudeKey:'', claudeModel:'claude-opus-5-5', vol:80, speakMax:700, tts:'gemini-2.5-flash-preview-tts', voice:'Kore' }, LS.get('cfg', {}));
+if(cfg.speak === false && cfg.out === 'auto') cfg.out = 'off';
+let notes = LS.get('notes', []);
+const VOICE_HINT = "\n\nLa domanda è arrivata a voce e la risposta verrà letta all'utente: inizia con una risposta breve di 1-2 frasi, chiara da ascoltare, poi aggiungi i dettagli solo se servono.";
 let chats = LS.get('chats', []);
 let curId = LS.get('cur', null);
 let busy = null;              // AbortController della risposta in corso
@@ -454,11 +729,12 @@ function handleChunk(j, m){
   if(gm && gm.groundingChunks) m.sources = gm.groundingChunks.map(g => g.web).filter(w => w && /^https?:\/\//.test(w.uri)).map(w => ({ uri: w.uri, title: w.title }));
   scheduleUpdate(m);
 }
-async function stream(contents, m, ctrl){
+async function stream(contents, m, ctrl, voice){
   try{
     if(DEMO) await demoStream(m, ctrl);
+    else if(cfg.provider === 'claude') await streamClaude(contents, m, ctrl, voice);
     else{
-      const body = { contents, system_instruction: { parts: [{ text: cfg.sys || DEFAULT_SYS }] } };
+      const body = { contents, system_instruction: { parts: [{ text: (cfg.sys || DEFAULT_SYS) + (voice && cfg.out !== 'off' ? VOICE_HINT : '') }] } };
       if(cfg.search) body.tools = [{ google_search: {} }];
       const res = await fetch(API + '/models/' + encodeURIComponent(model()) + ':streamGenerateContent?alt=sse',
         { method: 'POST', headers: headers(), body: JSON.stringify(body), signal: ctrl.signal });
@@ -507,7 +783,12 @@ async function demoStream(m, ctrl){
 /* ---------- invio ---------- */
 function setBusy(on){ document.body.classList.toggle('busy', on); }
 function stopGen(){ if(busy){ busy.abort(); busy = null; setBusy(false); } }
-const needKey = () => { if(!cfg.key && !DEMO){ openSettings('Inserisci la tua API key di Gemini per iniziare.'); return true; } return false; };
+const needKey = () => {
+  if(DEMO) return false;
+  if(!cfg.key){ openSettings('Inserisci la chiave di Gemini per iniziare: serve anche per la voce.'); return true; }
+  if(cfg.provider === 'claude' && !cfg.claudeKey){ openSettings('Inserisci la chiave di Claude, oppure scegli Gemini.'); return true; }
+  return false;
+};
 
 async function send({ text, wav }){
   if(needKey()) return;
@@ -522,18 +803,27 @@ async function send({ text, wav }){
   pinQuestion(u._el, m._el);
   saveChats(); renderDrawer();
 
-  const parts = wav
+  const ctrl = new AbortController(); busy = ctrl; setBusy(true);
+  if(cfg.provider === 'claude' && wav){
+    // Claude non ascolta l'audio: prima trascrivo con Gemini, poi mando il testo
+    try{ text = (await transcribe(wav, ctrl)) || ''; }catch(e){ text = ''; }
+    u.text = text || '(audio non chiaro)'; u._pending = false; updateMsg(u);
+    if(!c.title) c.title = u.text.slice(0, 70);
+    saveChats(); renderDrawer();
+    if(!text){ m.error = 'Non ho capito la registrazione: riprova parlando più vicino al microfono.'; m._streaming = false; updateMsg(m); busy = null; setBusy(false); return; }
+  }
+  const parts = wav && cfg.provider !== 'claude'
     ? [{ inline_data: { mime_type: 'audio/wav', data: wav } }, { text: "[Messaggio vocale dell'utente: rispondi a quello che dice.]" }]
     : [{ text }];
-  const ctrl = new AbortController(); busy = ctrl; setBusy(true);
-  const jobs = [stream([...hist, { role: 'user', parts }], m, ctrl)];
-  if(wav) jobs.push(transcribe(wav, ctrl)
+  const jobs = [stream([...hist, { role: 'user', parts }], m, ctrl, !!wav)];
+  if(wav && cfg.provider !== 'claude') jobs.push(transcribe(wav, ctrl)
     .then(t => { u.text = t || '(audio non chiaro)'; if(!c.title) c.title = u.text.slice(0, 70); })
     .catch(() => { u.text = '[messaggio vocale]'; })
     .finally(() => { u._pending = false; updateMsg(u); saveChats(); renderDrawer(); }));
   await Promise.allSettled(jobs);
   if(busy === ctrl){ busy = null; setBusy(false); }
   saveChats();
+  if(m.text && !m.error && !ctrl.signal.aborted && (wav || R.dev)) speakAnswer(m.text);
 }
 
 /* ---------- microfono (registrazione WAV 16 kHz) ---------- */
@@ -597,7 +887,7 @@ function recStop(cancel){
   if(cancel){ toast('Registrazione annullata'); return; }
   if(secs < 0.5){ toast('Troppo breve: tieni premuto mentre parli'); return; }
   const wav = encodeWav(A.chunks, A.ctx.sampleRate); A.chunks = [];
-  send({ wav: toB64(wav) });
+  handleVoice(toB64(wav));
 }
 function encodeWav(chunks, rate){
   const len = chunks.reduce((a, c) => a + c.length, 0), data = new Float32Array(len);
@@ -668,7 +958,7 @@ mic.addEventListener('pointercancel', () => recStop(false));
 mic.addEventListener('contextmenu', e => e.preventDefault());
 
 /* ---------- drawer ---------- */
-function openDrawer(){ renderDrawer(); $('#drawer').classList.add('open'); $('#scrim').classList.add('open'); }
+function openDrawer(){ renderDrawer(); renderNotes(); $('#drawer').classList.add('open'); $('#scrim').classList.add('open'); }
 function closeDrawer(){ $('#drawer').classList.remove('open'); $('#scrim').classList.remove('open'); }
 function newChat(){ stopGen(); curId = null; saveChats(); renderChat(); renderDrawer(); closeDrawer(); }
 function renderDrawer(){
@@ -694,17 +984,337 @@ $('#scrim').onclick = closeDrawer;
 $('#newchat').onclick = newChat;
 $('#newchat2').onclick = newChat;
 
+/* ---------- anello via Bluetooth (Web Bluetooth: su iPhone usa l'app Bluefy) ---------- */
+const RU = n => 'a5e1' + n + '-7c3d-4b8e-9f2a-1d6c0e5b7a01';
+const R = { dev: null, mic: null, ctrl: null, spk: null, cmd: null, rec: false, chunks: [], seq: null, lost: 0,
+            level: 0, playing: false, playAbort: false, lastPcm: null };
+const ADPCM_IDX = [-1,-1,-1,-1,2,4,6,8,-1,-1,-1,-1,2,4,6,8];
+const ADPCM_STEP = [7,8,9,10,11,12,13,14,16,17,19,21,23,25,28,31,34,37,41,45,50,55,60,66,73,80,88,97,107,118,130,143,157,173,190,209,230,253,279,307,337,371,408,449,494,544,598,658,724,796,876,963,1060,1166,1282,1411,1552,1707,1878,2066,2272,2499,2749,3024,3327,3660,4026,4428,4871,5358,5894,6484,7132,7845,8630,9493,10442,11487,12635,13899,15289,16818,18500,20350,22385,24623,27086,29794,32767];
+function adpcmStep(s, code, step){
+  let vd = step >> 3;
+  if(code & 4) vd += step; if(code & 2) vd += step >> 1; if(code & 1) vd += step >> 2;
+  s.pred = Math.max(-32768, Math.min(32767, s.pred + ((code & 8) ? -vd : vd)));
+  s.idx = Math.max(0, Math.min(88, s.idx + ADPCM_IDX[code]));
+}
+function adpcmEnc(s, x){
+  const step = ADPCM_STEP[s.idx]; let diff = x - s.pred, code = 0;
+  if(diff < 0){ code = 8; diff = -diff; }
+  if(diff >= step){ code |= 4; diff -= step; }
+  if(diff >= step >> 1){ code |= 2; diff -= step >> 1; }
+  if(diff >= step >> 2) code |= 1;
+  adpcmStep(s, code, step); return code;
+}
+function adpcmDec(s, code){ adpcmStep(s, code, ADPCM_STEP[s.idx]); return s.pred; }
+
+function ringUi(){
+  const b = $('#ringbtn'); b.classList.toggle('on', !!R.dev);
+  b.title = R.dev ? 'Anello collegato · tocca per scollegare' : "Collega l'anello (Bluetooth)";
+}
+async function ringConnect(){
+  if(R.dev){ R.manual = true; try{ R.dev.gatt.disconnect(); }catch{} return; }
+  if(!navigator.bluetooth){ toast("Bluetooth non disponibile qui. Su iPhone apri questa pagina con l'app Bluefy."); return; }
+  try{
+    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: [RU('0000')] }], optionalServices: ['battery_service'] });
+    dev.addEventListener('gattserverdisconnected', () => ringLost(dev));
+    R.manual = false;
+    await ringSetup(dev);
+    toast('Anello collegato' + (R.batt != null ? ' · batteria ' + R.batt + '%' : ''));
+  }catch(e){ if(e.name !== 'NotFoundError') toast('Collegamento non riuscito: ' + e.message); }
+}
+async function ringLost(dev){
+  R.dev = null; R.playAbort = true; R.playing = false; ringUi();
+  if(R.manual){ toast('Anello scollegato'); return; }
+  setStatus('Anello perso, riprovo…');
+  for(let i = 0; i < 5 && !R.dev && !R.manual; i++){
+    await sleep(1500 * (i + 1));
+    try{ await ringSetup(dev); setStatus(''); toast('Anello ricollegato'); return; }catch{}
+  }
+  setStatus(''); toast('Anello scollegato: tocca l\'icona per ricollegarlo');
+}
+async function ringSetup(dev){
+  {
+    const gatt = await dev.gatt.connect();
+    const svc = await gatt.getPrimaryService(RU('0000'));
+    R.mic = await svc.getCharacteristic(RU('0001'));
+    R.ctrl = await svc.getCharacteristic(RU('0002'));
+    R.spk = await svc.getCharacteristic(RU('0003'));
+    R.cmd = await svc.getCharacteristic(RU('0004'));
+    R.mic.addEventListener('characteristicvaluechanged', ringOnMic);
+    R.ctrl.addEventListener('characteristicvaluechanged', ringOnCtrl);
+    await R.mic.startNotifications();
+    await R.ctrl.startNotifications();
+    R.dev = dev; ringUi();
+    await ringCmd([4, Math.round(cfg.vol * 2.55)]);
+    try{
+      const bl = await (await gatt.getPrimaryService('battery_service')).getCharacteristic('battery_level');
+      R.batt = (await bl.readValue()).getUint8(0);
+      bl.addEventListener('characteristicvaluechanged', e => { R.batt = e.target.value.getUint8(0); applyCfg(); });
+      try{ await bl.startNotifications(); }catch{}
+    }catch{ R.batt = null; }
+    applyCfg();
+  }
+}
+function ringTestTone(){
+  if(!R.dev){ toast("Prima collega l'anello"); return; }
+  const n = 16000, pcm = new Int16Array(n);
+  for(let i = 0; i < n; i++){ const t = i / 16000, f = 400 + 800 * t; pcm[i] = Math.round(Math.sin(2 * Math.PI * (400 * t + 400 * t * t)) * 20000 * Math.min(1, (1 - t) * 8, t * 20)); }
+  ringPlay(pcm);
+}
+$('#ringbtn').onclick = ringConnect;
+
+async function ringWrite(ch, bytes){
+  if(!R.dev || !ch) return;
+  if(ch.writeValueWithoutResponse) await ch.writeValueWithoutResponse(bytes);
+  else await ch.writeValue(bytes);
+}
+const ringCmd = arr => ringWrite(R.cmd, new Uint8Array(arr)).catch(() => {});
+
+/* audio dal microfono dell'anello */
+function ringOnMic(ev){
+  if(!R.rec) return;
+  const v = ev.target.value, d = new Uint8Array(v.buffer, v.byteOffset, v.byteLength);
+  if(d.length < 5) return;
+  const n = (d.length - 4) * 2;
+  if(R.seq !== null && ((R.seq + 1) & 255) !== d[0]){ R.lost++; R.chunks.push(new Float32Array(n)); }   // pacchetto perso: silenzio
+  R.seq = d[0];
+  const s = { pred: (d[1] | (d[2] << 8)) << 16 >> 16, idx: Math.min(88, d[3]) }, out = new Float32Array(n);
+  for(let i = 4, k = 0; i < d.length; i++){ out[k++] = adpcmDec(s, d[i] & 15) / 32768; out[k++] = adpcmDec(s, d[i] >> 4) / 32768; }
+  R.chunks.push(out);
+  let sum = 0; for(let i = 0; i < out.length; i += 4) sum += out[i] * out[i];
+  A.level = Math.sqrt(sum / (out.length / 4));
+}
+function ringRecStart(){
+  if(needKey()) return;
+  stopGen(); ringStopPlay();
+  R.rec = true; R.chunks = []; R.seq = null; R.lost = 0; R.t0 = performance.now();
+  document.body.classList.add('rec');
+  const bars = [...document.querySelectorAll('.meter i')];
+  const tick = () => {
+    if(!R.rec) return;
+    const s = Math.floor((performance.now() - R.t0) / 1000);
+    setStatus('Anello in ascolto · ' + Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'));
+    const lv = Math.min(1, A.level * 7);
+    bars.forEach((b, i) => b.style.height = (4 + lv * 18 * (1 - Math.abs(i - 2) * 0.28)) + 'px');
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+async function ringRecStop(){
+  if(!R.rec) return;
+  await sleep(150);                                      // ultimi pacchetti in arrivo
+  R.rec = false; document.body.classList.remove('rec'); setStatus('');
+  const len = R.chunks.reduce((a, c) => a + c.length, 0);
+  if(len < 8000){ toast('Troppo breve: tieni premuto il tasto mentre parli'); return; }
+  let peak = 0; for(const c of R.chunks) for(let i = 0; i < c.length; i++) peak = Math.max(peak, Math.abs(c[i]));
+  const g = peak > 0 ? Math.min(12, 0.9 / peak) : 1;      // il sussurro è debole: alza il volume
+  for(const c of R.chunks) for(let i = 0; i < c.length; i++) c[i] *= g;
+  const wav = encodeWav(R.chunks, 16000); R.chunks = [];
+  handleVoice(toB64(wav));
+}
+
+/* tasto e gesti */
+function ringOnCtrl(ev){
+  const v = ev.target.value, e = v.getUint8(0), val = v.byteLength > 1 ? v.getUint8(1) : 0;
+  wake();
+  const h = chatEl.clientHeight;
+  switch(e){
+    case 1: ringRecStart(); break;
+    case 2: ringRecStop(); break;
+    case 3: scrollChat(-h * cfg.step); break;
+    case 4: scrollChat(h * cfg.step); break;
+    case 5: if(R.playing) ringStopPlay(); else if(busy) stopGen(); else if(R.lastPcm) ringPlay(R.lastPcm); break;
+    case 6: if(R.lastPcm) ringPlay(R.lastPcm); break;
+    case 0x20: R.level = val; break;
+    case 0x21: R.playing = false; break;
+  }
+}
+
+/* risposta vocale: Gemini TTS -> 16 kHz -> filtro per la conduzione ossea -> ADPCM -> anello */
+function speakText(md){
+  let t = md.replace(/```[\s\S]*?```/g, ' ').replace(/^\s*\|.*\|\s*$/gm, ' ').replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[#*_`>~]/g, '').replace(/^\s*[-+]\s+/gm, '').replace(/\s+/g, ' ').trim();
+  if(t.length > cfg.speakMax){
+    const cut = t.slice(0, cfg.speakMax), end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+    t = (end > cfg.speakMax * 0.5 ? cut.slice(0, end + 1) : cut) + ' Il resto è sullo schermo.';
+  }
+  return t;
+}
+async function tts(text){
+  const body = { contents: [{ parts: [{ text }] }], generationConfig: { responseModalities: ['AUDIO'],
+    speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: cfg.voice } } } } };
+  const res = await fetch(API + '/models/' + encodeURIComponent(cfg.tts) + ':generateContent', { method: 'POST', headers: headers(), body: JSON.stringify(body) });
+  if(!res.ok) throw new Error(await apiError(res));
+  const j = await res.json();
+  const p = ((j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []).find(x => x.inlineData || x.inline_data);
+  if(!p) throw new Error('Nessun audio ricevuto dalla sintesi vocale.');
+  const id = p.inlineData || p.inline_data, mime = id.mimeType || id.mime_type || '';
+  const rate = +((mime.match(/rate=(\d+)/) || [])[1] || 24000);
+  const bin = atob(id.data), pcm = new Int16Array(bin.length >> 1);
+  for(let i = 0; i < pcm.length; i++) pcm[i] = (bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8)) << 16 >> 16;
+  return { pcm, rate };
+}
+function toRingPcm(pcm, rate){
+  const ratio = rate / 16000, n = Math.floor(pcm.length / ratio), out = new Int16Array(n);
+  let x1 = 0, y1 = 0; const a = Math.exp(-2 * Math.PI * 300 / 16000);   // passa-alto 300 Hz
+  let peak = 1; const tmp = new Float32Array(n);
+  for(let i = 0; i < n; i++){
+    const s0 = Math.floor(i * ratio), s1 = Math.max(s0 + 1, Math.min(pcm.length, Math.floor((i + 1) * ratio)));
+    let s = 0; for(let k = s0; k < s1; k++) s += pcm[k];
+    const x = s / (s1 - s0), y = a * (y1 + x - x1); x1 = x; y1 = y;
+    tmp[i] = y; peak = Math.max(peak, Math.abs(y));
+  }
+  const g = 30000 / peak;
+  for(let i = 0; i < n; i++){ const v = tmp[i] * g; out[i] = Math.max(-32767, Math.min(32767, Math.tanh(v / 30000) * 32767)); }   // limitatore morbido
+  return out;
+}
+async function ringPlay(pcm){
+  if(!R.dev) return;
+  ringStopPlay(); await sleep(60);
+  R.playAbort = false; R.playing = true; R.level = 0; R.lastPcm = pcm;
+  await ringCmd([1, Math.round(cfg.vol * 2.55)]);
+  const per = (180 - 3) * 2, st = { pred: 0, idx: 0 }, t0 = performance.now();
+  try{
+    for(let off = 0; off < pcm.length && !R.playAbort && R.dev; ){
+      const ahead = off / 16000 - (performance.now() - t0) / 1000;
+      if(R.level > 70 || ahead > 1.0){ await sleep(30); continue; }
+      const n = Math.min(per, pcm.length - off), pkt = new Uint8Array(3 + Math.ceil(n / 2));
+      pkt[0] = st.pred & 255; pkt[1] = (st.pred >> 8) & 255; pkt[2] = st.idx;
+      for(let i = 0; i < n; i += 2){
+        const lo = adpcmEnc(st, pcm[off + i]), hi = i + 1 < n ? adpcmEnc(st, pcm[off + i + 1]) : 0;
+        pkt[3 + (i >> 1)] = lo | (hi << 4);
+      }
+      await ringWrite(R.spk, pkt); off += n;
+    }
+    if(!R.playAbort) await ringCmd([2]);
+  }catch(e){ R.playing = false; toast('Invio audio interrotto: ' + e.message); }
+}
+function ringStopPlay(){ if(R.playing){ R.playAbort = true; R.playing = false; ringCmd([3]); } }
+async function ringSpeak(md){
+  const text = speakText(md); if(!text) return;
+  setStatus('Preparo la voce…');
+  try{ const { pcm, rate } = await tts(text); setStatus(''); await ringPlay(toRingPcm(pcm, rate)); }
+  catch(e){ setStatus(''); toast('Voce non disponibile: ' + e.message); }
+}
+
+/* ---------- Claude (SDK ufficiale Anthropic, caricato quando serve) ---------- */
+let AnthropicSDK = null;
+async function streamClaude(contents, m, ctrl, voice){
+  if(!AnthropicSDK) AnthropicSDK = (await import('https://esm.sh/@anthropic-ai/sdk')).default;
+  const client = new AnthropicSDK({ apiKey: cfg.claudeKey, dangerouslyAllowBrowser: true });
+  const messages = [];
+  for(const c of contents){
+    const role = c.role === 'model' ? 'assistant' : 'user';
+    const txt = c.parts.map(p => p.text || '').join('\n').trim();
+    if(!txt) continue;
+    if(messages.length && messages[messages.length - 1].role === role) messages[messages.length - 1].content += '\n\n' + txt;
+    else messages.push({ role, content: txt });
+  }
+  while(messages.length && messages[0].role !== 'user') messages.shift();
+  const system = (cfg.sys || DEFAULT_SYS) + (voice && cfg.out !== 'off' ? VOICE_HINT : '');
+  try{
+    const stream = client.beta.messages.stream({
+      model: cfg.claudeModel, max_tokens: 64000, system, messages,
+      betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default'
+    }, { signal: ctrl.signal });
+    for await (const ev of stream){
+      if(ev.type === 'content_block_delta' && ev.delta.type === 'text_delta'){ m.text += ev.delta.text; scheduleUpdate(m); }
+    }
+    const fin = await stream.finalMessage();
+    if(fin.stop_reason === 'refusal') m.error = 'Claude non può rispondere a questa richiesta.';
+  }catch(e){
+    if(e.name === 'AbortError' || ctrl.signal.aborted) throw e;
+    const st = e.status;
+    m.error = st === 401 ? 'Chiave Claude non valida: controllala nelle impostazioni.'
+      : st === 429 ? 'Limite di richieste di Claude raggiunto: aspetta un attimo.'
+      : st === 529 ? 'Claude è sovraccarico in questo momento: riprova tra poco.'
+      : 'Errore di Claude: ' + (e.message || e);
+  }
+}
+
+/* ---------- voce: modalità, note, dove ascoltare ---------- */
+async function handleVoice(wavB64){
+  if(cfg.mode === 'ai') return send({ wav: wavB64 });
+  if(needKey()) return;
+  const ctrl = new AbortController(); setStatus('Trascrivo…');
+  let t = '';
+  try{ t = (await transcribe(wavB64, ctrl)) || ''; }catch(e){ setStatus(''); toast('Trascrizione non riuscita: ' + e.message); return; }
+  setStatus('');
+  if(!t || /audio non chiaro/i.test(t)){ toast('Non ho capito, riprova'); return; }
+  if(cfg.mode === 'nota'){
+    notes.unshift({ t, d: Date.now() }); LS.set('notes', notes); renderNotes();
+    toast('Nota salvata');
+    if(R.dev) ringBeep();
+  } else {
+    input.value = t; autoresize();
+    try{ await navigator.clipboard.writeText(t); toast('Testo dettato e copiato: incollalo dove vuoi'); }
+    catch{ toast('Testo dettato: lo trovi nella casella sotto'); }
+  }
+}
+function ringBeep(){
+  const n = 2400, pcm = new Int16Array(n);
+  for(let i = 0; i < n; i++) pcm[i] = Math.round(Math.sin(2 * Math.PI * 880 * i / 16000) * 16000 * Math.min(1, (n - i) / 400, i / 80));
+  ringPlay(pcm);
+}
+function renderNotes(){
+  const el = $('#notelist'); if(!el) return;
+  el.innerHTML = notes.length ? '' : '<p class="note" style="padding:0 14px">Nessuna nota. Scegli "Nota vocale" e parla.</p>';
+  for(const n of notes.slice(0, 100)){
+    const d = document.createElement('div'); d.className = 'note-item';
+    d.innerHTML = esc(n.t) + '<small>' + new Date(n.d).toLocaleString('it-IT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + '</small>';
+    d.onclick = async () => { try{ await navigator.clipboard.writeText(n.t); toast('Nota copiata'); }catch{} };
+    el.appendChild(d);
+  }
+}
+for(const r of document.querySelectorAll('input[name=mode]')) r.addEventListener('change', () => {
+  cfg.mode = r.value; saveCfg();
+  toast(r.value === 'ai' ? "Chiedi all'AI" : r.value === 'detta' ? 'Dettatura: il testo viene copiato' : 'Nota vocale: viene salvata nel menu');
+});
+let phoneCtx = null, phoneSrc = null;
+async function phoneSpeak(md){
+  const text = speakText(md); if(!text) return;
+  setStatus('Preparo la voce…');
+  try{
+    const { pcm, rate } = await tts(text);
+    if(!phoneCtx) phoneCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if(phoneCtx.state !== 'running') await phoneCtx.resume();
+    const buf = phoneCtx.createBuffer(1, pcm.length, rate), ch = buf.getChannelData(0);
+    for(let i = 0; i < pcm.length; i++) ch[i] = pcm[i] / 32768;
+    if(phoneSrc) try{ phoneSrc.stop(); }catch{}
+    phoneSrc = phoneCtx.createBufferSource(); phoneSrc.buffer = buf; phoneSrc.connect(phoneCtx.destination); phoneSrc.start();
+    setStatus('');
+  }catch(e){ setStatus(''); toast('Voce non disponibile: ' + e.message); }
+}
+function speakAnswer(md){
+  if(cfg.out === 'off') return;
+  if((cfg.out === 'anello' || cfg.out === 'auto') && R.dev) return ringSpeak(md);
+  if(cfg.out === 'anello') return;
+  return phoneSpeak(md);
+}
+function ringSettingsUi(){
+  $('#s-ring').textContent = R.dev ? ('Collegato' + (R.batt != null ? ' · ' + R.batt + '%' : '')) : 'Non collegato';
+  $('#s-ringbtn-t').textContent = R.dev ? 'Scollega anello' : 'Collega anello';
+}
+$('#s-ringbtn').onclick = async () => { await ringConnect(); ringSettingsUi(); };
+$('#s-test').onclick = () => ringTestTone();
+for(const r of document.querySelectorAll('input[name=prov]')) r.addEventListener('change', () => { $('#sform').classList.toggle('prov-claude', r.value === 'claude' && r.checked); });
+document.addEventListener('pointerdown', () => { if(!phoneCtx){ try{ phoneCtx = new (window.AudioContext || window.webkitAudioContext)(); }catch{} } else if(phoneCtx.state !== 'running') phoneCtx.resume(); }, { passive: true });
+
+function fillRange(el){ const p = (el.value - el.min) / (el.max - el.min) * 100; el.style.setProperty('--p', p + '%'); }
+document.addEventListener('input', e => { if(e.target.type === 'range') fillRange(e.target); });
 /* ---------- impostazioni ---------- */
 const dlg = $('#settings');
 function applyCfg(){
   document.documentElement.style.setProperty('--fs', cfg.fs + 'px');
-  $('#sub').textContent = DEMO ? 'modalità demo' : (cfg.key ? model() : 'da configurare');
+  const ai = cfg.provider === 'claude' ? ({ 'claude-opus-5-5': 'Claude Opus 5.5', 'claude-sonnet-5-5': 'Claude Sonnet 5.5', 'claude-haiku-5-5': 'Claude Haiku 5.5' }[cfg.claudeModel] || cfg.claudeModel) : model();
+  $('#sub').textContent = DEMO ? 'modalità demo' : (cfg.key ? ai + (R.dev ? ' · anello' + (R.batt != null ? ' ' + R.batt + '%' : '') : '') : 'da configurare');
+  for(const r of document.querySelectorAll('input[name=mode]')) r.checked = r.value === cfg.mode;
+  if(typeof placeSegs === 'function') placeSegs();
 }
 function fillModels(list, sel){
   const s = $('#s-model'); sel = sel || model();
   const all = list.length ? list : [{ id: sel, label: sel }];
   if(!all.some(m => m.id === sel)) all.unshift({ id: sel, label: sel });
-  s.innerHTML = all.map(m => '<option value="' + esc(m.id) + '">' + esc(m.label) + ' (' + esc(m.id) + ')</option>').join('');
+  s.innerHTML = all.map(m => '<option value="' + esc(m.id) + '">' + esc(m.label) + '</option>').join('');
   s.value = sel;
 }
 function pickDefault(ids){
@@ -741,15 +1351,27 @@ function openSettings(msg){
   $('#s-step').value = cfg.step; $('#s-step-v').textContent = Math.round(cfg.step * 100) + '% dello schermo';
   $('#s-search').checked = cfg.search; $('#s-wake').checked = cfg.wake;
   $('#s-sys').value = cfg.sys;
+  for(const r of document.querySelectorAll('input[name=out]')) r.checked = r.value === cfg.out;
+  for(const r of document.querySelectorAll('input[name=prov]')) r.checked = r.value === cfg.provider;
+  $('#sform').classList.toggle('prov-claude', cfg.provider === 'claude');
+  $('#s-ckey').value = cfg.claudeKey; $('#s-cmodel').value = cfg.claudeModel;
+  ringSettingsUi();
+  $('#s-vol').value = cfg.vol; $('#s-vol-v').textContent = cfg.vol + '%';
+  $('#s-smax').value = cfg.speakMax; $('#s-smax-v').textContent = cfg.speakMax + ' caratteri';
+  $('#s-tts').value = cfg.tts; $('#s-voice').value = cfg.voice;
+  document.querySelectorAll('#settings input[type=range]').forEach(fillRange);
   dlg.showModal();
+  placeSegs();
 }
 $('#opensettings').onclick = () => openSettings();
 $('#s-load').onclick = loadModels;
 $('#s-key').addEventListener('change', () => { if($('#s-key').value.trim()) loadModels(); });
 $('#s-fs').oninput = e => { $('#s-fs-v').textContent = e.target.value + ' px'; document.documentElement.style.setProperty('--fs', e.target.value + 'px'); };
+$('#s-vol').oninput = e => { $('#s-vol-v').textContent = e.target.value + '%'; };
+$('#s-smax').oninput = e => { $('#s-smax-v').textContent = e.target.value + ' caratteri'; };
 $('#s-step').oninput = e => { $('#s-step-v').textContent = Math.round(e.target.value * 100) + '% dello schermo'; };
 $('#s-sysreset').onclick = () => { $('#s-sys').value = DEFAULT_SYS; };
-$('#s-clear').onclick = () => { if(confirm('Cancellare tutte le chat salvate su questo dispositivo?')){ chats = []; curId = null; saveChats(); renderChat(); renderDrawer(); toast('Chat cancellate'); } };
+$('#s-clear').onclick = () => { if(confirm('Cancellare tutte le chat e le note salvate su questo dispositivo?')){ chats = []; curId = null; notes = []; LS.set('notes', notes); saveChats(); renderChat(); renderDrawer(); toast('Chat e note cancellate'); } };
 $('#s-cancel').onclick = () => { dlg.close(); applyCfg(); };
 dlg.addEventListener('cancel', () => applyCfg());
 $('#sform').addEventListener('submit', () => {
@@ -758,6 +1380,12 @@ $('#sform').addEventListener('submit', () => {
   cfg.fs = +$('#s-fs').value; cfg.step = +$('#s-step').value;
   cfg.search = $('#s-search').checked; cfg.wake = $('#s-wake').checked;
   cfg.sys = $('#s-sys').value.trim() || DEFAULT_SYS;
+  cfg.out = (document.querySelector('input[name=out]:checked') || {}).value || 'auto';
+  cfg.provider = (document.querySelector('input[name=prov]:checked') || {}).value || 'gemini';
+  cfg.claudeKey = $('#s-ckey').value.trim(); cfg.claudeModel = $('#s-cmodel').value;
+  cfg.vol = +$('#s-vol').value; cfg.speakMax = +$('#s-smax').value;
+  cfg.tts = $('#s-tts').value.trim() || 'gemini-2.5-flash-preview-tts'; cfg.voice = $('#s-voice').value.trim() || 'Kore';
+  if(R.dev) ringCmd([4, Math.round(cfg.vol * 2.55)]);
   saveCfg(); applyCfg(); wake();
   if(!chats.some(c => c.id === curId && c.messages.length)) renderChat();
   toast('Impostazioni salvate');
@@ -772,8 +1400,78 @@ async function wake(){
 }
 document.addEventListener('pointerdown', wake);
 
+/* ---------- gocce: selettori che scorrono come una goccia d'acqua ---------- */
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function segInit(seg){
+  const goo = document.createElement('span'); goo.className = 'goo';
+  goo.innerHTML = '<i></i><i></i><i></i>'; seg.prepend(goo);
+  const blobs = [...goo.children];
+  let cur = null;
+  const pose = (cx, w, sx, sy, o) => ({ transform: 'translateX(' + (cx - w / 2) + 'px) scale(' + sx + ',' + sy + ')', width: w + 'px', offset: o });
+  const put = (x, w) => { for(const b of blobs){ b.getAnimations().forEach(a => a.cancel()); b.style.transform = 'translateX(' + x + 'px)'; b.style.width = w + 'px'; } };
+  seg._place = animate => {
+    const inp = seg.querySelector('input:checked'), lab = inp && inp.closest('label');
+    if(!lab || !lab.offsetWidth){ goo.style.opacity = 0; return; }
+    goo.style.opacity = '';
+    const x = lab.offsetLeft, w = lab.offsetWidth, h = Math.max(20, seg.clientHeight - 6);
+    if(!animate || !cur || reduceMotion){ put(x, w); cur = { x, w }; return; }
+    const cx0 = cur.x + cur.w / 2, cx = x + w / 2, d = cx - cx0, s = Math.sign(d) || 1, w0 = cur.w;
+    cur = { x, w };
+    const drop = h * 1.35, gap = drop * .55;     // distanza fissa tra testa, corpo e coda: restano attaccati
+    // posizione della testa nei vari momenti: si raccoglie, scatta, arriva un filo oltre, rientra
+    const P = [cx0, cx0 - d * .04, cx0 + d * .55, cx + s * 7, cx - s * 3, cx + s * 2, cx - s, cx, cx, cx, cx];
+    const O = [0, .11, .28, .4, .5, .6, .69, .77, .85, .93, 1];
+    const anim = { duration: 1450, easing: 'cubic-bezier(.45,.05,.25,1)' };
+    // testa: diventa goccia, si allunga in corsa, si spiaccica all'arrivo e oscilla finché torna tonda
+    blobs[0].animate([
+      pose(P[0], w0, 1, 1, O[0]),
+      pose(P[1], drop * 1.1, 1, .95, O[1]),
+      pose(P[2], drop * 1.15, 1, .86, O[2]),
+      pose(P[3], drop * .95, 1, 1.02, O[3]),
+      pose(P[4], w * .9, 1.24, .7, O[4]),
+      pose(P[5], w, .84, 1.24, O[5]),
+      pose(P[6], w, 1.14, .86, O[6]),
+      pose(P[7], w, .92, 1.1, O[7]),
+      pose(P[8], w, 1.05, .95, O[8]),
+      pose(P[9], w, .98, 1.02, O[9]),
+      pose(P[10], w, 1, 1, O[10])
+    ], anim);
+    // corpo e coda: inseguono la testa a distanza fissa e si riassorbono all'arrivo
+    [[1, .85, 1], [2, .68, 2]].forEach(([i, k, n]) => {
+      const lag = [0, gap * .3 * n, gap * n, gap * .5 * n, 0, 0, 0, 0, 0];
+      blobs[i].animate([
+        pose(P[0], w0, 1, 1, O[0]),
+        pose(P[1] - s * lag[1], drop * 1.05 * k, 1, .92, O[1]),
+        pose(P[2] - s * lag[2], drop * 1.1 * k, 1, .8 + .05 * (2 - n), O[2]),
+        pose(P[3] - s * lag[3], drop * k, 1, .9, O[3]),
+        pose(P[4], w * .8, 1.1, .78, O[4]),
+        pose(P[5], w * .9, .9, 1.1, O[5]),
+        pose(P[7], w, 1, 1, O[7]),
+        pose(P[10], w, 1, 1, O[10])
+      ], anim);
+    });
+    for(const b of blobs){ b.style.transform = 'translateX(' + x + 'px)'; b.style.width = w + 'px'; }
+  };
+  seg.addEventListener('change', () => seg._place(true));
+  requestAnimationFrame(() => seg._place(false));
+}
+document.querySelectorAll('.seg').forEach(segInit);
+const placeSegs = () => requestAnimationFrame(() => document.querySelectorAll('.seg').forEach(s => s._place && s._place(false)));
+window.addEventListener('resize', placeSegs);
+
+/* ---------- gocce: increspatura al tocco ---------- */
+document.addEventListener('pointerdown', e => {
+  if(reduceMotion) return;
+  const host = e.target.closest('.cell.act,.snav .circ,.icon-btn,.newbtn,#mic,#send,.chat-item,.note-item');
+  if(!host) return;
+  const r = host.getBoundingClientRect(), d = document.createElement('span'), size = Math.max(r.width, r.height) * 2.2;
+  d.className = 'drop'; d.style.width = d.style.height = size + 'px';
+  d.style.left = (e.clientX - r.left) + 'px'; d.style.top = (e.clientY - r.top) + 'px';
+  host.appendChild(d); setTimeout(() => d.remove(), 650);
+}, { passive: true });
+
 /* ---------- avvio ---------- */
-applyCfg(); renderChat(); renderDrawer(); wake();
+applyCfg(); renderChat(); renderDrawer(); renderNotes(); wake();
 </script>
 </body>
 </html>
